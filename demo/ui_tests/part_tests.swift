@@ -16,19 +16,19 @@ final class PartTests: XCTestCase {
         app.staticTexts["Turn: 20°"].drag(from: 0.1, to: 0.9)
         XCTAssertTrue(app.staticTexts["Turn: 20°"].exists)
         app.drag(from: 0.2, to: 0.6)
-        XCTAssertTrue(app.staticTexts["Turn: 20°"].waitForNonExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.staticTexts["Turn: 20°"].is_gone())
     }
 
     func test_room() async throws {
         let app = open_part("ROOM")
         app.buttons["Evening"].tap()
-        XCTAssertTrue(app.buttons["Evening"].isSelected)
+        XCTAssertTrue(app.buttons["Evening"].is_on())
         try await save_picture("room")
     }
 
     func test_card() async throws {
         let app = open_part("CARD")
-        XCTAssertTrue(app.staticTexts["For long text. It has more frost."].exists)
+        XCTAssertTrue(app.staticTexts["For long text. It has more frost."].is_shown())
         try await save_picture("card")
     }
 
@@ -36,7 +36,7 @@ final class PartTests: XCTestCase {
         let app = open_part("SCROLL_AREA")
         XCTAssertFalse(app.staticTexts["Night"].isHittable)
         app.scrollViews.firstMatch.swipeUp()
-        XCTAssertTrue(app.staticTexts["Night"].isHittable)
+        XCTAssertTrue(app.staticTexts["Night"].is_reachable())
         try await save_picture("scroll_area")
     }
 
@@ -51,27 +51,27 @@ final class PartTests: XCTestCase {
     func test_menu() async throws {
         let app = open_part("MENU")
         app.buttons["Crystal"].tap()
-        XCTAssertTrue(app.buttons["Turn right"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Turn right"].is_shown())
         try await save_picture("menu")
         app.buttons["Turn right"].tap()
-        XCTAssertTrue(app.buttons["Turn right"].waitForNonExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Turn right"].is_gone())
     }
 
     func test_context_menu() async throws {
         let app = open_part("CONTEXT_MENU")
         app.staticTexts["Press and hold here"].press(forDuration: 1)
-        XCTAssertTrue(app.buttons["Reset"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Reset"].is_shown())
         try await save_picture("context_menu")
         app.buttons["Close Crystal"].tap()
-        XCTAssertTrue(app.buttons["Reset"].waitForNonExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Reset"].is_gone())
     }
 
     func test_toolbar() async throws {
         let app = open_part("TOOLBAR")
         app.buttons["Turn right"].tap()
-        XCTAssertTrue(app.staticTexts["Crystal, 125°"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.staticTexts["Crystal, 125°"].is_shown())
         app.buttons["Evening"].tap()
-        XCTAssertTrue(app.buttons["Evening"].isSelected)
+        XCTAssertTrue(app.buttons["Evening"].is_on())
         try await save_picture("toolbar")
     }
 
@@ -101,7 +101,7 @@ final class PartTests: XCTestCase {
     func test_radio_group() async throws {
         let app = open_part("RADIO_GROUP")
         app.buttons["Large crystal"].tap()
-        XCTAssertTrue(app.buttons["Large crystal"].isSelected)
+        XCTAssertTrue(app.buttons["Large crystal"].is_on())
         XCTAssertFalse(app.buttons["Medium crystal"].isSelected)
         try await save_picture("radio_group")
     }
@@ -110,9 +110,9 @@ final class PartTests: XCTestCase {
         let app = open_part("SEGMENTED_CONTROL")
         try await save_picture("segmented_control")
         app.buttons["Noon"].tap()
-        XCTAssertTrue(app.buttons["Noon"].isSelected)
+        XCTAssertTrue(app.buttons["Noon"].is_on())
         app.buttons["Noon"].drag(from: 0.5, to: -0.5)
-        XCTAssertTrue(app.buttons["Morning"].isSelected)
+        XCTAssertTrue(app.buttons["Morning"].is_on())
     }
 
     func test_select() async throws {
@@ -120,7 +120,7 @@ final class PartTests: XCTestCase {
         let select = app.buttons["Side of the crystal"]
         XCTAssertTrue(select.has_value("Back"))
         select.tap()
-        XCTAssertTrue(app.buttons["Left side"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Left side"].is_shown())
         try await save_picture("select")
         app.buttons["Left side"].tap()
         XCTAssertTrue(select.has_value("Left side"))
@@ -132,8 +132,8 @@ final class PartTests: XCTestCase {
         XCTAssertTrue(field.has_value("Oslo"))
         field.tap()
         field.typeText("to")
-        XCTAssertTrue(app.buttons["Tokyo"].waitForExistence(timeout: MAX_WAIT_SECONDS))
-        XCTAssertFalse(app.buttons["Paris"].exists)
+        XCTAssertTrue(app.buttons["Paris"].is_gone())
+        XCTAssertTrue(app.buttons["Tokyo"].is_shown())
         try await save_picture("combobox")
         app.buttons["Tokyo"].tap()
         XCTAssertTrue(field.has_value("Tokyo"))
@@ -146,15 +146,15 @@ final class PartTests: XCTestCase {
         let slider = app.sliders["Height of the lamp"]
         XCTAssertEqual(slider.frame.height, 44, accuracy: 1)
         slider.drag(from: 0.28, to: 0.7)
-        let near_angles = ["32°", "33°", "34°"]
-        XCTAssertTrue(near_angles.contains { app.staticTexts[$0].exists })
+        let near_angles = NSPredicate(format: "label IN {'32°', '33°', '34°'}")
+        XCTAssertTrue(app.staticTexts.matching(near_angles).firstMatch.is_shown())
         try await save_picture("slider")
     }
 
     func test_stepper() async throws {
         let app = open_part("STEPPER")
         app.steppers["Turn of the crystal"].tap(at: 0.75)
-        XCTAssertTrue(app.staticTexts["Turn: 40°"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.staticTexts["Turn: 40°"].is_shown())
         try await save_picture("stepper")
     }
 
@@ -166,7 +166,7 @@ final class PartTests: XCTestCase {
         XCTAssertTrue(name.has_value("Winter light"))
         try await save_picture("input")
         app.buttons["Clear Name of the scene"].tap()
-        XCTAssertFalse(app.buttons["Clear Name of the scene"].exists)
+        XCTAssertTrue(app.buttons["Clear Name of the scene"].is_gone())
     }
 
     func test_search_field() async throws {
@@ -174,7 +174,7 @@ final class PartTests: XCTestCase {
         let field = app.searchFields["Find a facet"]
         field.tap()
         field.typeText("facet")
-        XCTAssertTrue(app.staticTexts["Star facet, Main facet"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.staticTexts["Star facet, Main facet"].is_shown())
         try await save_picture("search_field")
     }
 
@@ -183,14 +183,14 @@ final class PartTests: XCTestCase {
     func test_tab_bar() async throws {
         let app = open_part("TAB_BAR")
         app.buttons["Shards"].tap()
-        XCTAssertTrue(app.buttons["Shards"].isSelected)
+        XCTAssertTrue(app.buttons["Shards"].is_on())
         try await save_picture("tab_bar")
     }
 
     func test_sidebar() async throws {
         let app = open_part("SIDEBAR")
         app.buttons["Show the sides"].tap()
-        XCTAssertTrue(app.buttons["Left side"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Left side"].is_shown())
         try await save_picture("sidebar")
         app.buttons["Left side"].tap()
     }
@@ -201,27 +201,27 @@ final class PartTests: XCTestCase {
     func test_dialog() async throws {
         let app = open_part("DIALOG")
         app.buttons["Turn off the lamp…"].tap()
-        XCTAssertTrue(app.buttons["Turn off"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Turn off"].is_shown())
         try await save_picture("dialog")
         app.staticTexts["Turn off the lamp?"].tap(at: 1.2)
         app.buttons["Turn off"].tap()
-        XCTAssertTrue(app.buttons["Turn on the lamp"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.buttons["Turn on the lamp"].is_shown())
         try await save_picture("lamp_off")
     }
 
     func test_modal() async throws {
         let app = open_part("MODAL")
         app.buttons["New scene…"].tap()
-        XCTAssertTrue(app.switches["Share the scene"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.switches["Share the scene"].is_shown())
         try await save_picture("modal")
         app.buttons["Save"].tap()
-        XCTAssertTrue(app.switches["Share the scene"].waitForNonExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.switches["Share the scene"].is_gone())
     }
 
     func test_sheet() async throws {
         let app = open_part("SHEET")
         app.buttons["Set the light…"].tap()
-        XCTAssertTrue(app.switches["Lamp"].waitForExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.switches["Lamp"].is_shown())
         try await save_picture("sheet")
         let slider = app.sliders["Turn of the crystal"]
         let first_value = slider.value as? String
@@ -232,20 +232,20 @@ final class PartTests: XCTestCase {
         finger.drag(to: finger.withOffset(CGVector(dx: 0, dy: 30)))
         XCTAssertTrue(app.switches["Lamp"].exists)
         title.swipeDown(velocity: .fast)
-        XCTAssertTrue(app.switches["Lamp"].waitForNonExistence(timeout: MAX_WAIT_SECONDS))
+        XCTAssertTrue(app.switches["Lamp"].is_gone())
     }
 
     // MARK: - Status
 
     func test_progress() async throws {
         let app = open_part("PROGRESS")
-        XCTAssertTrue(app.staticTexts["18 of 23 facets are cut"].exists)
+        XCTAssertTrue(app.staticTexts["18 of 23 facets are cut"].is_shown())
         try await save_picture("progress")
     }
 
     func test_spinner() async throws {
         let app = open_part("SPINNER")
-        XCTAssertTrue(app.staticTexts["The next scene opens"].exists)
+        XCTAssertTrue(app.staticTexts["The next scene opens"].is_shown())
         try await save_picture("spinner")
     }
 }
