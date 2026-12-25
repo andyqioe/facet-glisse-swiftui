@@ -1,0 +1,46 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  simulator:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: macos-15
+            xcode: Xcode_26.3.app
+            device: name=iPhone 16 Pro,OS=18.6
+          - image: macos-26
+            xcode: Xcode.app
+            device: name=iPhone 17 Pro
+          - image: xcode-27
+            xcode: Xcode.app
+            device: name=iPhone 18 Pro
+    runs-on: ${{ matrix.image }}
+    timeout-minutes: 45
+    env:
+      DEVELOPER_DIR: /Applications/${{ matrix.xcode }}/Contents/Developer
+      DEVICE: platform=iOS Simulator,${{ matrix.device }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Test the light, the crystal and the pictures of the GPU
+        run: xcodebuild test -scheme facet-glisse-swiftui -destination "$DEVICE" CODE_SIGNING_ALLOWED=NO
+      - name: Use each part in the demo app
+        run: xcodebuild test -project demo/facet_demo.xcodeproj -scheme facet_demo -destination "$DEVICE" CODE_SIGNING_ALLOWED=NO
+
+  iphone:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    env:
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the demo app for a real iPhone
+        run: xcodebuild build -project demo/facet_demo.xcodeproj -scheme facet_demo -configuration Release -destination "generic/platform=iOS" CODE_SIGNING_ALLOWED=NO
