@@ -30,8 +30,9 @@ jobs:
       DEVICE: platform=iOS Simulator,${{ matrix.device }}
     steps:
       - uses: actions/checkout@v5
+      # A Mac that just started can need some minutes to find its simulators.
       - name: Test the light, the crystal and the pictures of the GPU
-        run: xcodebuild test -scheme facet-glisse-swiftui -destination "$DEVICE" CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild test -scheme facet-glisse-swiftui -destination "$DEVICE" -destination-timeout 600 CODE_SIGNING_ALLOWED=NO
       - name: Use each part in the demo app
         run: xcodebuild test -project demo/facet_demo.xcodeproj -scheme facet_demo -destination "$DEVICE" CODE_SIGNING_ALLOWED=NO
 
